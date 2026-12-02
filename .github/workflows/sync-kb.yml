@@ -1,0 +1,30 @@
+name: Sync Knowledge Base to Freshdesk
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install markdown python-frontmatter requests
+
+      - name: Run Freshdesk sync script
+        env:
+          FRESHDESK_DOMAIN: ${{ secrets.FRESHDESK_DOMAIN }}
+          FRESHDESK_API_KEY: ${{ secrets.FRESHDESK_API_KEY }}
+          FRESHDESK_FOLDER_ID: ${{ secrets.FRESHDESK_FOLDER_ID }}
+        run: python scripts/sync_freshdesk.py
